@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual Breadboard Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+html,body{margin:0}
+:root{--ttl-page:#f5f4ee;--ttl-paper:#ffffff;--ttl-ink:#10292d;--ttl-rule:#e2e0d6;--ttl-gold:#8c7b33;--ttl-lilac:#cdc8f6;--ttl-sans:"Inter Tight","Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:#02060a;min-height:100vh}
+#simwrap{--acc:var(--ttl-ink);--mute:color-mix(in srgb,var(--ttl-ink) 62%,transparent);--rule:var(--ttl-rule);--gold:var(--ttl-gold);font-family:var(--ttl-sans);color:var(--ttl-ink);padding:18px 16px 40px;position:relative;z-index:1}
+#live{position:absolute;right:12px;bottom:10px;width:260px;max-height:70%;overflow:auto;background:var(--ttl-paper);border:1px solid var(--rule);border-radius:14px;padding:12px;font-size:14px;z-index:2}#live button{margin-top:8px;width:100%}
+#simwrap *{box-sizing:border-box}
+.sim-head{max-width:1680px;margin:0 auto 18px}.sim-head .eye{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.sim-head h2{margin:6px 0 4px;font-size:clamp(26px,3vw,40px);line-height:1.02;letter-spacing:-.035em;font-weight:600}
+.sub{color:var(--mute);font-size:14px}
+.sim-head h2{color:#eafff6;text-shadow:0 2px 24px #000}.sim-head .sub{color:#b7d3cd;text-shadow:0 1px 12px #000}
+main{display:grid;grid-template-columns:310px 1fr;gap:16px;max-width:1680px;margin:0 auto}
+#lib{display:flex;flex-direction:column;height:80vh;min-height:380px;padding:14px;background:color-mix(in srgb,var(--ttl-paper) 80%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.lib-top{display:flex;flex-direction:column;gap:8px}.lib-top h3{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+#q{font:inherit;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--rule);background:var(--ttl-paper);width:100%;color:var(--ttl-ink)}#q:focus{outline:2px solid var(--ttl-gold)}
+#cats{display:flex;flex-wrap:wrap;gap:5px}#cats button{padding:4px 10px!important;font-size:12px!important}#count{font-size:12px;color:var(--mute)}
+#recent{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px 0 6px;min-height:44px;flex:none}.lab{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+#palette{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto;padding:4px 2px 2px}
+.item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--ttl-page) 85%,transparent);border:1px solid var(--rule);cursor:grab;user-select:none;touch-action:none;transition:.2s}
+.item:hover{background:color-mix(in srgb,var(--ttl-gold) 25%,var(--ttl-page));transform:translateY(-2px);box-shadow:0 10px 22px -14px var(--ttl-ink)}.item.on{outline:2px solid var(--ttl-ink)}.item.mini{flex:none;padding:5px 9px}.item.mini small{display:none}
+.th{flex:none;width:76px;height:60px;border-radius:10px;background:var(--ttl-paper);display:grid;place-items:center}.th svg{width:70px;height:55px}.th.big{width:84px;height:66px}.th.big svg{width:76px;height:60px}
+.meta{min-width:0;font-size:13px;line-height:1.25}.meta b{display:block;font-weight:600}.meta em{font-style:normal;color:var(--mute);font-size:11px;display:block}.meta small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:11px;margin:2px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:10px;font-weight:600}.t-sim{background:#bfe9d2;color:#0b3a25}.t-part{background:#f3e3a4;color:#5a4608}.t-vis{background:var(--rule);color:var(--ttl-ink)}
+#info{position:absolute;top:96px;left:10px;width:300px;max-height:calc(100% - 140px);overflow:auto;padding:14px;font-size:13px;line-height:1.45;z-index:3;background:color-mix(in srgb,var(--ttl-paper) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--rule);border-radius:16px;box-shadow:0 18px 40px -24px var(--ttl-ink);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}#info h4{margin:12px 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}#info p{margin:2px 0}#info .note{background:#f3e3a4;border-radius:8px;padding:6px 8px;font-size:12px}#info input[type=range]{width:100%}
+#info .ih{display:flex;gap:10px;align-items:center}#info .x{position:absolute;top:8px;right:8px;padding:2px 8px!important}
+#stage{position:relative;height:80vh;min-height:380px;overflow:hidden;background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:18px}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#bar{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px}
+#simwrap button{font:inherit;font-size:13px;color:var(--ttl-ink);background:var(--ttl-paper);border:1px solid var(--rule);border-radius:99px;padding:7px 13px;cursor:pointer;transition:.2s}
+#simwrap button:hover{background:color-mix(in srgb,var(--ttl-gold) 30%,var(--ttl-paper))}#simwrap button.on{background:var(--ttl-ink);color:var(--ttl-paper)}
+#run{background:var(--ttl-ink)!important;color:var(--ttl-paper)!important;font-weight:600;margin-left:auto}#run.go{background:#2f9e6a!important}
+#status{position:absolute;bottom:10px;left:12px;font-size:12px;color:var(--mute);background:var(--ttl-paper);border:1px solid var(--rule);padding:5px 10px;border-radius:99px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#d8f5e6}
+#analysis{margin:16px auto 0;max-width:1680px;padding:24px;background:color-mix(in srgb,var(--ttl-paper) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--rule);border-radius:18px}
+#analysis h2{margin:0 0 4px;font-size:clamp(26px,3vw,38px);letter-spacing:-.03em;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--ttl-page);border:1px solid var(--rule);border-radius:14px;padding:14px}
+.card h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.card ul{margin:0;padding-left:18px;list-style:disc!important}.card li{margin:4px 0;font-size:14px;line-height:1.45}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);padding:5px 0;font-size:14px}.kv b{font-weight:600}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:12px}.ok{background:#bfe9d2;color:#0b3a25}.off{background:var(--rule);color:var(--ttl-ink)}.bad{background:#b3412e;color:#fff}
+.err{color:#b3412e}.tip{color:#2a6b4a}
+@media(max-width:800px){main{grid-template-columns:1fr}#lib{height:auto}#palette{max-height:320px}#info{position:static;width:auto;max-height:none}#q{min-width:0;flex:1}}
+</style></head><body>
+<div id="simwrap">
+<div class="sim-head"><h2>Virtual Breadboard Simulator</h2><div class="sub">Drag parts from the library on the left onto the board · drag empty space to spin it 360° · scroll to zoom</div></div>
+
+<main>
+<section id="lib" class="glass"><div class="lib-top"><h3>Component Library</h3><input id="q" type="search" placeholder="Search components or model numbers…"><div id="cats"></div><span id="count"></span></div><div id="recent"></div><div id="palette"></div></section>
+<section id="stage" class="glass"><canvas id="cv"></canvas><div id="load">Loading breadboard model…</div>
+<div id="live" hidden></div><div id="info" hidden></div><div id="bar"></div><div id="status">Hover a hole</div></section>
+</main>
+<section id="analysis" class="glass"></section>
+</div>
+<script type="module" src="app.js"></script></body></html>
